@@ -110,12 +110,6 @@ export default defineNuxtConfig({
           href: '/brand/icon-512.png',
         },
         { rel: 'apple-touch-icon', href: '/brand/apple-touch-icon.png' },
-        { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
-        {
-          rel: 'preconnect',
-          href: 'https://fonts.gstatic.com',
-          crossorigin: '',
-        },
         // Preload the LCP hero image so the browser discovers it from the
         // initial HTML (removes the ~570ms LCP "load delay" measured on the
         // first slide of HeroCarousel — /hero/hero-1.webp).
@@ -134,10 +128,6 @@ export default defineNuxtConfig({
           type: 'image/png',
           fetchpriority: 'high',
         },
-        {
-          rel: 'stylesheet',
-          href: 'https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&family=Tajawal:wght@300;400;500;700;800&family=Almarai:wght@300;400;700;800&display=swap',
-        },
       ],
     },
   },
@@ -154,6 +144,35 @@ export default defineNuxtConfig({
         'cache-control': 'public, max-age=604800, stale-while-revalidate=86400',
       },
     },
+    // Same for the other static, content-stable public images (brand marks and
+    // trip card art were served with max-age=0, so the splash/header logo was
+    // revalidated 3x per page view).
+    '/brand/**': {
+      headers: {
+        ...SECURITY_HEADERS,
+        'cache-control': 'public, max-age=604800, stale-while-revalidate=86400',
+      },
+    },
+    '/trips/**': {
+      headers: {
+        ...SECURITY_HEADERS,
+        'cache-control': 'public, max-age=604800, stale-while-revalidate=86400',
+      },
+    },
+    // Self-hosted woff2 files never change under the same name.
+    '/fonts/**': {
+      headers: {
+        ...SECURITY_HEADERS,
+        'cache-control': 'public, max-age=31536000, immutable',
+      },
+    },
+  },
+
+  // Self-hosted (node-server) deployments have no CDN in front to compress, so
+  // precompress build output (br + gzip). The Vercel preset is unaffected: its
+  // CDN already compresses at the edge.
+  nitro: {
+    compressPublicAssets: process.env.NITRO_PRESET === 'node-server',
   },
 
   modules: ['@nuxtjs/tailwindcss', '@nuxtjs/supabase', '@nuxtjs/i18n'],
@@ -221,7 +240,11 @@ export default defineNuxtConfig({
     autoImport: true,
   },
 
-  css: ['~/assets/css/styles.css', '~/assets/css/site.css'],
+  css: [
+    '~/assets/css/fonts.css',
+    '~/assets/css/styles.css',
+    '~/assets/css/site.css',
+  ],
 
   // Resolve the Nx workspace libraries by their package names in both the
   // Vite (client) and Nitro (server) builds. These explicit aliases replace the
