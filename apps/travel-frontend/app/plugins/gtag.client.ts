@@ -36,10 +36,21 @@ export default defineNuxtPlugin((nuxtApp) => {
     anonymize_ip: true,
   });
 
-  const script = document.createElement('script');
-  script.async = true;
-  script.src = `https://www.googletagmanager.com/gtag/js?id=${measurementId}`;
-  document.head.appendChild(script);
+  // Inject the tag when the browser is idle (or after `load`) so it never
+  // competes with the hero image/CSS/hydration. Events issued before it
+  // arrives are queued in dataLayer and flushed once gtag.js initialises.
+  const injectTag = () => {
+    const script = document.createElement('script');
+    script.async = true;
+    script.src = `https://www.googletagmanager.com/gtag/js?id=${measurementId}`;
+    document.head.appendChild(script);
+  };
+  const whenIdle = () =>
+    'requestIdleCallback' in window
+      ? window.requestIdleCallback(injectTag, { timeout: 4000 })
+      : setTimeout(injectTag, 2000);
+  if (document.readyState === 'complete') whenIdle();
+  else window.addEventListener('load', whenIdle, { once: true });
 
   // One page_view per route, including the first. `router.afterEach` also
   // fires for the initial hydration navigation, so the path is deduped —

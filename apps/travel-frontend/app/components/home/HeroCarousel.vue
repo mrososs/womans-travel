@@ -13,6 +13,11 @@ const count = HERO_SLIDES.length;
 // opacity cross-fade is only enabled *after* mount so it never delays the LCP
 // element on the initial load (the fade was adding ~700ms of LCP render delay).
 const ready = ref(false);
+// Slides 2+ are fetched only once the page has finished loading. They are
+// position:absolute inside the viewport, so loading="lazy" does NOT defer them
+// (they intersect the viewport even at opacity 0) — they were downloading
+// ~170 kB alongside the LCP image on slow connections.
+const loadRest = ref(false);
 let timer: ReturnType<typeof setInterval> | null = null;
 
 function go(delta: number) {
@@ -21,6 +26,13 @@ function go(delta: number) {
 
 onMounted(() => {
   requestAnimationFrame(() => (ready.value = true));
+  const enableRest = () => {
+    const run = () => (loadRest.value = true);
+    if ('requestIdleCallback' in window) window.requestIdleCallback(run, { timeout: 3000 });
+    else setTimeout(run, 1500);
+  };
+  if (document.readyState === 'complete') enableRest();
+  else window.addEventListener('load', enableRest, { once: true });
   const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   if (!reduce) timer = setInterval(() => go(1), 5200);
 });
@@ -40,14 +52,14 @@ onBeforeUnmount(() => {
     >
       <div class="hero__kb" :style="{ background: s.grad }">
         <img
-          v-if="s.img"
+          v-if="s.img && (idx === 0 || loadRest)"
           :src="s.img"
           alt=""
           :loading="idx === 0 ? 'eager' : 'lazy'"
           :fetchpriority="idx === 0 ? 'high' : 'low'"
           :decoding="idx === 0 ? 'sync' : 'async'"
         >
-        <span v-else class="hero__ic"><Icon :name="s.icon" :size="150" :stroke-width="1" color="#fff" /></span>
+        <span v-else-if="!s.img" class="hero__ic"><Icon :name="s.icon" :size="150" :stroke-width="1" color="#fff" /></span>
       </div>
     </div>
     <div class="hero__scrim" />
