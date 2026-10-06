@@ -1,10 +1,13 @@
 <script setup lang="ts">
-import { computed } from 'vue';
-import * as lucideIcons from 'lucide-vue-next';
+import { computed, defineAsyncComponent } from 'vue';
+import { iconRegistry } from './icon-registry';
 
 /**
  * Icon — thin wrapper around the Lucide glyph set (1.75 stroke by default,
  * per the Durrah brand). Names are kebab-case, e.g. `map-pin`, `shield-check`.
+ *
+ * Known names resolve synchronously from a curated registry (tree-shaken);
+ * any other name falls back to a lazily-loaded lookup over the full set.
  */
 const props = withDefaults(
   defineProps<{
@@ -25,13 +28,18 @@ function toPascal(name: string): string {
     .join('');
 }
 
-// Runtime lookup keeps the build resilient to Lucide's icon renames.
-const registry = lucideIcons as unknown as Record<string, unknown>;
 const iconComponent = computed(() => {
+  const known = iconRegistry[props.name];
+  if (known) return known as Record<string, unknown>;
   const key = toPascal(props.name);
-  return (registry[key] || registry[`${key}Icon`] || null) as
-    | Record<string, unknown>
-    | null;
+  if (!key) return null;
+  // Runtime lookup keeps the build resilient to Lucide's icon renames; the
+  // full set is only fetched when an unlisted icon name is actually used.
+  return defineAsyncComponent(async () => {
+    const all = (await import('lucide-vue-next')) as unknown as Record<string, unknown>;
+    const found = (all[key] || all[`${key}Icon`]) as Record<string, unknown> | undefined;
+    return found ?? { render: () => null };
+  });
 });
 </script>
 
