@@ -29,6 +29,18 @@ const { t } = useI18n();
             <span class="creds__badge-num" dir="ltr">{{ BUSINESS.commercialRegister }}</span>
           </span>
         </div>
+        <div class="creds__badge">
+          <span class="creds__badge-icon creds__badge-icon--svg" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z" />
+              <path d="M9 12l2.2 2.2L15.5 10" />
+            </svg>
+          </span>
+          <span class="creds__badge-text">
+            <span class="creds__badge-label">{{ t('credentials.licenseLabel') }}</span>
+            <span class="creds__badge-num" dir="ltr">{{ BUSINESS.licenseNumber }}</span>
+          </span>
+        </div>
       </div>
     </div>
   </section>
@@ -85,6 +97,13 @@ const { t } = useI18n();
   background: #fff;
   padding: 4px;
   flex-shrink: 0;
+}
+.creds__badge-icon--svg {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--surface-navy);
+  background: var(--grad-gold, var(--gold-300));
 }
 .creds__badge-text {
   display: flex;

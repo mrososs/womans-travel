@@ -105,6 +105,8 @@ export const SOCIALS: { icon: string; href?: string; label?: string }[] = [
  *  Ministry of Commerce سجل تجاري certificate for مؤسسة رحلات المستقبل الذهبي. */
 export const BUSINESS = {
   commercialRegister: '7054723015',
+  /** Tourism licence number (رقم الترخيص). */
+  licenseNumber: '73109933',
 };
 
 /** Structural nav entries; labels come from i18n (`nav.<key>`). */
